@@ -1,0 +1,20 @@
+{
+  "name": "regia-altravi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Regia — PWA interna riservata di Pi.Gi Service e Altra Vì",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 43125",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 43125"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.2.0"
+  }
+}
