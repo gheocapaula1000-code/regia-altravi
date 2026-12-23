@@ -1,3 +1,4 @@
+import InstallBanner from "./InstallBanner.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { downloadBackupJson, makeId } from "../lib/store.js";
 
@@ -202,9 +203,6 @@ async function api(path, options = {}) {
 
 export default function RegiaApp({ data, onMutate, onLock, onResetToSeed }) {
   const [section, setSection] = useState("oggi");
-  const [installEvent, setInstallEvent] = useState(null);
-  const [installHidden, setInstallHidden] = useState(false);
-  const [showIosInstall, setShowIosInstall] = useState(false);
   const [rinnovoForm, setRinnovoForm] = useState(null);
   const [toast, setToast] = useState("");
 
@@ -213,23 +211,6 @@ export default function RegiaApp({ data, onMutate, onLock, onResetToSeed }) {
   async function reload() {
     // State updates immediately via onMutate
   }
-
-  useEffect(() => {
-    const onPrompt = (event) => {
-      event.preventDefault();
-      setInstallEvent(event);
-    };
-    window.addEventListener("beforeinstallprompt", onPrompt);
-
-    const ua = window.navigator.userAgent || "";
-    const isIos = /iPad|iPhone|iPod/i.test(ua) || (ua.includes("Macintosh") && "ontouchend" in document);
-    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-    if (isIos && !isStandalone) {
-      setShowIosInstall(true);
-    }
-
-    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
-  }, []);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -272,39 +253,7 @@ export default function RegiaApp({ data, onMutate, onLock, onResetToSeed }) {
           </div>
         </header>
 
-        {installEvent && !installHidden ? (
-          <div className="install">
-            <p>Installa Regia sul telefono, così la apri come un’app.</p>
-            <div className="install-actions">
-              <button
-                className="btn btn-gold"
-                onClick={async () => {
-                  installEvent.prompt();
-                  await installEvent.userChoice.catch(() => undefined);
-                  setInstallEvent(null);
-                }}
-              >
-                Installa
-              </button>
-              <button className="btn btn-ghost" onClick={() => setInstallHidden(true)}>
-                Non ora
-              </button>
-            </div>
-          </div>
-        ) : null}
-
-        {!installEvent && showIosInstall && !installHidden ? (
-          <div className="install">
-            <p>
-              <strong>Aggiungi Regia alla schermata Home (iPhone / Safari):</strong> tocca il tasto Condividi in basso, poi scegli «Aggiungi alla schermata Home».
-            </p>
-            <div className="install-actions">
-              <button className="btn btn-ghost" onClick={() => setInstallHidden(true)}>
-                Ho capito
-              </button>
-            </div>
-          </div>
-        ) : null}
+        <InstallBanner />
 
         {data && section === "oggi" ? (
           <OggiView data={data} oggi={oggi} onReload={reload} onToast={setToast} onGo={setSection} />

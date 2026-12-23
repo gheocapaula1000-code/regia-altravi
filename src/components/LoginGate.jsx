@@ -1,3 +1,4 @@
+import InstallBanner from "./InstallBanner.jsx";
 import { useState } from "react";
 
 export default function LoginGate({ onUnlock }) {
@@ -24,6 +25,7 @@ export default function LoginGate({ onUnlock }) {
   return (
     <main className="denied">
       <div className="login-card">
+        <InstallBanner />
         <div className="login-brand">
           <img src="./icons/icon-192.png?v=3" alt="Regia" className="login-icon" />
           <div>
