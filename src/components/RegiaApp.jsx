@@ -351,7 +351,7 @@ export default function RegiaApp({ data, onMutate, onLock, onResetToSeed }) {
 function Brand() {
   return (
     <div className="brand">
-      <img className="brand-mark" src="./icons/icon-192.png" alt="" width="42" height="42" />
+      <img className="brand-mark" src="./icons/icon-192.png?v=3" alt="" width="42" height="42" />
       <span>
         <strong>Regia</strong>
         <small>Altra Vì</small>

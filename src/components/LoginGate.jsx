@@ -25,7 +25,7 @@ export default function LoginGate({ onUnlock }) {
     <main className="denied">
       <div className="login-card">
         <div className="login-brand">
-          <img src="./icons/icon-192.png" alt="Regia" className="login-icon" />
+          <img src="./icons/icon-192.png?v=3" alt="Regia" className="login-icon" />
           <div>
             <p className="eyebrow">Altra Vì · Pi.Gi Service</p>
             <h1 className="login-title">Regia</h1>
