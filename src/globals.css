@@ -255,3 +255,41 @@ body {
     display: none;
   }
 }
+
+.squad-card { border-color: #ead7a4; }
+.squad-intro { margin-top: 6px; margin-bottom: 14px; }
+.squad-list { display: flex; flex-direction: column; gap: 12px; }
+.squad-item {
+  border: 1px solid var(--line);
+  background: var(--ivory);
+  border-radius: 14px;
+  padding: 14px;
+}
+.squad-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.squad-head h3 { font-size: 1.04rem; color: var(--navy); letter-spacing: 0.01em; }
+.squad-role { margin-top: 6px; font-size: 0.96rem; color: var(--muted); }
+.squad-meta {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.squad-meta dt {
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #8a6a22;
+}
+.squad-meta dd { margin: 2px 0 0; font-size: 0.96rem; color: var(--ink); }
+@media (min-width: 760px) {
+  .squad-meta { grid-template-columns: 1fr 1fr; gap: 12px; }
+}

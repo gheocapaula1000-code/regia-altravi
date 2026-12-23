@@ -40,6 +40,7 @@ export function enrichState(raw) {
     progetti,
     decisioni,
     reel,
+    squadra: Array.isArray(raw.squadra) ? raw.squadra : [],
     impostazioni: { ...(raw.impostazioni || {}) },
     crediti: { ...(raw.crediti || {}) },
     riepilogoRinnovi: summarizeRinnovi(rinnovi),

@@ -448,10 +448,50 @@ function OggiView({ data, oggi, onReload, onToast, onGo }) {
         </div>
       </section>
 
+      <GuidaSquadra squadra={data.squadra} />
+
       <DecisioniBox data={data} onReload={onReload} onToast={onToast} />
     </div>
   );
 }
+
+function GuidaSquadra({ squadra }) {
+  const members = Array.isArray(squadra) ? squadra : [];
+  if (members.length === 0) return null;
+  return (
+    <section className="card squad-card" id="guida-squadra">
+      <p className="eyebrow">Solo per Paula · Squadra CAPO</p>
+      <h2>Guida riservata — La tua squadra</h2>
+      <p className="squad-intro">
+        I 5 collaboratori lavorano in parallelo e riferiscono solo a CAPO: zero spese e zero pubblicazioni senza il tuo ok.
+      </p>
+      <div className="squad-list">
+        {members.map((bot) => (
+          <article key={bot.id} className="squad-item">
+            <div className="squad-head">
+              <h3>{bot.nome}</h3>
+              <span className={bot.stato === "attivo" ? "pill pill-ok" : "pill pill-wait"}>
+                {bot.stato === "attivo" ? "Attivo" : "In attesa di scelta"}
+              </span>
+            </div>
+            <p className="squad-role">{bot.ruolo}</p>
+            <dl className="squad-meta">
+              <div>
+                <dt>Fatto il 23/12</dt>
+                <dd>{bot.completato}</dd>
+              </div>
+              <div>
+                <dt>In corso in parallelo</dt>
+                <dd>{bot.inCorso}</dd>
+              </div>
+            </dl>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 
 function RinnovoCompatto({ item, onReload, onToast }) {
   return (
@@ -505,7 +545,7 @@ function DecisioniBox({ data, onReload, onToast }) {
 
   return (
     <section className="card" id="decisioni">
-      <h2>Cose in attesa del tuo sì</h2>
+      <h2>Decisioni in attesa di Paula</h2>
       <div className="stack">
         {data.decisioni.map((item) => (
           <article key={item.id} className={item.fatto ? "todo done" : "todo"}>
@@ -1025,15 +1065,45 @@ function CreditiView({ data, onReload, onToast, onMutate, onResetToSeed }) {
       </section>
 
       <section className="card">
-        <h2>HeyGen</h2>
+        <h2>Grok Ultra</h2>
+        <p className="big-number">{data.crediti.grokPercent ?? 16.5}% settimanale usato</p>
         <p>
-          Wallet: <strong>4,16 $</strong> intatto. Spesi: <strong>0 $</strong>.
+          Reset: <span className="nowrap">{data.crediti.grokReset || "25/12/2026 ore 04:10 CET"}</span> · On-demand residui:{" "}
+          <strong className="nowrap">{data.crediti.grokOnDemand ?? 0} $</strong>
         </p>
       </section>
 
       <section className="card">
-        <h2>Lovable</h2>
+        <h2>Lovable Pro 1</h2>
+        <p className="big-number">{String(data.crediti.lovableCiclo ?? 41.82).replace(".", ",")} crediti (ciclo 15–23/12)</p>
+        <p>
+          Build: <strong>{String(data.crediti.lovableBuild ?? 10.3).replace(".", ",")}</strong> · Run:{" "}
+          <strong>{String(data.crediti.lovableRun ?? 31.52).replace(".", ",")}</strong> · Dal 01/12:{" "}
+          <strong>{String(data.crediti.lovableMese ?? 112.17).replace(".", ",")}</strong>
+        </p>
         <p>Regola: 0 € prima di tutto. I crediti si usano solo se servono davvero per pubblicare.</p>
+      </section>
+
+      <section className="card">
+        <h2>HeyGen Free</h2>
+        <p className="big-number">
+          {data.crediti.heygenStandardResidui ?? 2}/{data.crediti.heygenStandardTotali ?? 3} video standard residui
+        </p>
+        <p>
+          0 € ricorrente · Reset quote: <span className="nowrap">{dataIt(data.crediti.heygenReset || "2027-01-01")}</span>
+        </p>
+      </section>
+
+      <section className="card">
+        <h2>Zernio &amp; Stripe</h2>
+        <p>
+          <strong>Zernio:</strong> {data.crediti.zernioCanali ?? 4} canali connessi (FB, IG, LI, TT) · Nov 2026:{" "}
+          <span className="nowrap">{crediti(data.crediti.zernioNovUnita ?? 1840)} unità</span> (7,81 $)
+        </p>
+        <p>
+          <strong>Stripe Pigiservice:</strong> saldo disponibile{" "}
+          <strong className="nowrap">{euro(data.crediti.stripeSaldo ?? 0.13)}</strong> · 0 € fisso
+        </p>
       </section>
 
       <section className="card">
@@ -1096,6 +1166,7 @@ function CreditiView({ data, onReload, onToast, onMutate, onResetToSeed }) {
                   progetti: parsed.progetti,
                   decisioni: parsed.decisioni || prev.decisioni,
                   reel: parsed.reel || prev.reel,
+                  squadra: parsed.squadra || prev.squadra,
                   impostazioni: parsed.impostazioni || prev.impostazioni,
                   crediti: parsed.crediti || prev.crediti,
                 }));
