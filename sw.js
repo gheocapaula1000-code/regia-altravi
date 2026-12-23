@@ -1,4 +1,4 @@
-const CACHE = "regia-altravi-v3";
+const CACHE = "regia-altravi-v4";
 const SHELL = [
   "./",
   "./manifest.webmanifest",

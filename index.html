@@ -19,10 +19,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="./assets/index-B1UvVnUK.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DTYC5aVO.css">
+    <script type="module" crossorigin src="./assets/index-DiLuoD_g.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-K3nmrZHU.css">
   </head>
   <body>
+    <script>
+      window.__deferredInstallPrompt = null;
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        window.__deferredInstallPrompt = e;
+        window.dispatchEvent(new Event("regia-install-ready"));
+      });
+      window.addEventListener("appinstalled", function () { window.__deferredInstallPrompt = null; });
+    </script>
     <div id="root"></div>
   </body>
 </html>
