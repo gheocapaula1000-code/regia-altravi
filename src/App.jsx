@@ -11,6 +11,7 @@ import {
 import { enrichState } from "./lib/store.js";
 import LoginGate from "./components/LoginGate.jsx";
 import RegiaApp from "./components/RegiaApp.jsx";
+import PwaControls from "./components/PwaControls.jsx";
 
 export default function App() {
   const [bundle, setBundle] = useState(null);
@@ -19,9 +20,6 @@ export default function App() {
   const [session, setSession] = useState(null); // { aesKey, seedData, state }
 
   useEffect(() => {
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => undefined);
-    }
     fetchEncryptedBundle()
       .then(async (b) => {
         setBundle(b);
@@ -91,15 +89,23 @@ export default function App() {
   }
 
   if (!session) {
-    return <LoginGate onUnlock={handleUnlock} />;
+    return (
+      <>
+        <PwaControls />
+        <LoginGate onUnlock={handleUnlock} />
+      </>
+    );
   }
 
   return (
-    <RegiaApp
+    <>
+      <PwaControls />
+      <RegiaApp
       data={session.state}
       onMutate={handleMutate}
       onLock={handleLock}
       onResetToSeed={handleResetToSeed}
-    />
+      />
+    </>
   );
 }

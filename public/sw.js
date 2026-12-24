@@ -1,4 +1,4 @@
-const CACHE = "regia-altravi-v4";
+const CACHE = "regia-altravi-v5";
 const SHELL = [
   "./",
   "./manifest.webmanifest",
@@ -11,8 +11,18 @@ const SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then((cache) => cache.addAll(SHELL))
+      .then(() => {
+        if (!self.registration.active) return self.skipWaiting();
+      })
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data === "SKIP_WAITING" || (event.data && event.data.type === "SKIP_WAITING")) {
+    event.waitUntil(self.skipWaiting());
+  }
 });
 
 self.addEventListener("activate", (event) => {
