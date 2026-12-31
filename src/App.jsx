@@ -8,7 +8,7 @@ import {
   tryRestoreSession,
   verifyAndUnlock,
 } from "./lib/crypto.js";
-import { enrichState } from "./lib/store.js";
+import { enrichState, mergePublishedUpdate } from "./lib/store.js";
 import LoginGate from "./components/LoginGate.jsx";
 import RegiaApp from "./components/RegiaApp.jsx";
 import PwaControls from "./components/PwaControls.jsx";
@@ -29,7 +29,7 @@ export default function App() {
           setSession({
             aesKey: restored.aesKey,
             seedData: restored.seedData,
-            state: enrichState(current),
+            state: enrichState(mergePublishedUpdate(current, restored.seedData)),
           });
         }
       })
@@ -41,7 +41,7 @@ export default function App() {
     if (!bundle) throw new Error("Pacchetto dati non pronto. Ricarica la pagina.");
     const { aesKey, seedData } = await verifyAndUnlock(bundle, email, passphrase, remember);
     const current = await loadLocalState(aesKey, seedData);
-    setSession({ aesKey, seedData, state: enrichState(current) });
+    setSession({ aesKey, seedData, state: enrichState(mergePublishedUpdate(current, seedData)) });
   }
 
   async function handleMutate(updater) {

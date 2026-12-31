@@ -302,3 +302,18 @@ body {
 .install-reopen { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(201,154,46,.5); background: #fff; color: #0B172A; font-weight: 700; cursor: pointer; }
 .install-reopen img { border-radius: 5px; }
 .login-card .install-banner { margin-bottom: 18px; }
+
+.altravi-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.altravi-card .renew-head { flex-wrap: wrap; align-items: center; gap: 8px; }
+.altravi-card ul { margin: 0; padding-left: 22px; color: var(--muted); }
+.altravi-card li + li { margin-top: 8px; }
+.altravi-card .pill { max-width: 100%; line-height: 1.3; }
+.altravi-plan { border-top: 1px solid var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.altravi-plan + .altravi-plan { margin-top: 4px; }
+.altravi-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+.altravi-numbers > div { background: var(--ivory); border-radius: 12px; padding: 10px 12px; }
+.altravi-numbers dt { color: var(--muted); font-size: 0.88rem; line-height: 1.3; }
+.altravi-numbers dd { margin: 4px 0 0; font-weight: 700; }
+@media (min-width: 760px) {
+  .altravi-numbers { grid-template-columns: repeat(4, 1fr); }
+}

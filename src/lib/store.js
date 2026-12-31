@@ -43,7 +43,28 @@ export function enrichState(raw) {
     squadra: Array.isArray(raw.squadra) ? raw.squadra : [],
     impostazioni: { ...(raw.impostazioni || {}) },
     crediti: { ...(raw.crediti || {}) },
+    ...(raw.aggiornamentoAltravi ? { aggiornamentoAltravi: raw.aggiornamentoAltravi } : {}),
     riepilogoRinnovi: summarizeRinnovi(rinnovi),
+  };
+}
+
+// Aggiunge le novità pubblicate senza cancellare le modifiche salvate sul dispositivo.
+export function mergePublishedUpdate(saved, published) {
+  const info = published?.aggiornamentoAltravi;
+  if (!info || !saved || saved.aggiornamentoAltravi?.id === info.id) return saved;
+  const addMissing = (list, additions) => {
+    const current = [...(list || [])];
+    for (const item of additions) {
+      if (!current.some((x) => x.id === item.id)) current.push(item);
+    }
+    return current;
+  };
+  return {
+    ...saved,
+    versione: published.versione || saved.versione,
+    progetti: addMissing(saved.progetti, info.aggiunte?.progetto ? [info.aggiunte.progetto] : []),
+    decisioni: addMissing(saved.decisioni, info.aggiunte?.decisioni || []),
+    aggiornamentoAltravi: info,
   };
 }
 
@@ -60,6 +81,7 @@ export function downloadBackupJson(data) {
     reel: data.reel,
     impostazioni: data.impostazioni,
     crediti: data.crediti,
+    ...(data.aggiornamentoAltravi ? { aggiornamentoAltravi: data.aggiornamentoAltravi } : {}),
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);

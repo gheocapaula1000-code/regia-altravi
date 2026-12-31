@@ -1,6 +1,7 @@
 import InstallBanner from "./InstallBanner.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { downloadBackupJson, makeId } from "../lib/store.js";
+import AltraviView, { CreditiAltravi, PubblicitaAltravi } from "./AltraviView.jsx";
 
 const NAV = [
   { id: "oggi", label: "Oggi", short: "Oggi" },
@@ -234,6 +235,11 @@ export default function RegiaApp({ data, onMutate, onLock, onResetToSeed }) {
               {item.label}
             </button>
           ))}
+          {data?.aggiornamentoAltravi ? (
+            <button type="button" className={section === "altravi" ? "nav-btn active" : "nav-btn"} onClick={() => setSection("altravi")}>
+              Altravì
+            </button>
+          ) : null}
         </nav>
         <div className="sidebar-footer">
           <button type="button" className="btn btn-ghost lock-btn" onClick={onLock}>
@@ -258,6 +264,7 @@ export default function RegiaApp({ data, onMutate, onLock, onResetToSeed }) {
         {data && section === "oggi" ? (
           <OggiView data={data} oggi={oggi} onReload={reload} onToast={setToast} onGo={setSection} />
         ) : null}
+        {data && section === "altravi" ? <AltraviView info={data.aggiornamentoAltravi} onBack={() => setSection("oggi")} /> : null}
         {data && section === "rinnovi" ? (
           <RinnoviView
             data={data}
@@ -280,7 +287,7 @@ export default function RegiaApp({ data, onMutate, onLock, onResetToSeed }) {
         ) : null}
 
         <footer className="footer">
-          Pi.Gi Service · Altra Vì · <span className="whitespace-nowrap">P.IVA 05770260288</span>
+          Regia 1.1 · Pi.Gi Service · Altra Vì · <span className="whitespace-nowrap">P.IVA 05770260288</span>
         </footer>
       </div>
 
@@ -360,6 +367,19 @@ function OggiView({ data, oggi, onReload, onToast, onGo }) {
           else document.getElementById("decisioni")?.scrollIntoView({ behavior: "smooth" });
         }}
       />
+
+      {data.aggiornamentoAltravi ? (
+        <section className="card altravi-card" id="altravi-riepilogo">
+          <div className="renew-head">
+            <h2>Altravì · {data.aggiornamentoAltravi.data}</h2>
+            <span className="pill pill-ok">{data.aggiornamentoAltravi.versione}</span>
+          </div>
+          <p><strong>Obiettivo principale:</strong> {data.aggiornamentoAltravi.obiettivo}</p>
+          <p>{data.aggiornamentoAltravi.confronto}</p>
+          {(data.aggiornamentoAltravi.riepilogo || []).map((t) => <p key={t}>{t}</p>)}
+          <div><button type="button" className="btn btn-navy" onClick={() => onGo("altravi")}>Vedi tutti i dettagli di Altravì</button></div>
+        </section>
+      ) : null}
 
       <div className="cards">
         <article className="card stat">
@@ -905,6 +925,8 @@ function BlogView({ data, onReload, onToast }) {
         </a>
       </section>
 
+      <PubblicitaAltravi info={data.aggiornamentoAltravi} />
+
       <section className="card">
         <p className="eyebrow">Social · Zernio</p>
         <h2>4 canali collegati</h2>
@@ -983,6 +1005,7 @@ function CreditiView({ data, onReload, onToast, onMutate, onResetToSeed }) {
 
   return (
     <div className="stack">
+      <CreditiAltravi info={data.aggiornamentoAltravi} />
       <NextStep
         title="Controlla i crediti ElevenLabs"
         text={
@@ -1118,6 +1141,22 @@ function CreditiView({ data, onReload, onToast, onMutate, onResetToSeed }) {
                   squadra: parsed.squadra || prev.squadra,
                   impostazioni: parsed.impostazioni || prev.impostazioni,
                   crediti: parsed.crediti || prev.crediti,
+                  ...(prev.aggiornamentoAltravi ? {
+                    aggiornamentoAltravi: prev.aggiornamentoAltravi,
+                    progetti: [
+                      ...parsed.progetti,
+                      ...(parsed.aggiornamentoAltravi?.id !== prev.aggiornamentoAltravi.id &&
+                        prev.aggiornamentoAltravi.aggiunte?.progetto &&
+                        !parsed.progetti.some((p) => p.id === prev.aggiornamentoAltravi.aggiunte.progetto.id)
+                        ? [prev.aggiornamentoAltravi.aggiunte.progetto] : []),
+                    ],
+                    decisioni: [
+                      ...(parsed.decisioni || prev.decisioni),
+                      ...(parsed.decisioni && parsed.aggiornamentoAltravi?.id !== prev.aggiornamentoAltravi.id
+                        ? (prev.aggiornamentoAltravi.aggiunte?.decisioni || []).filter((d) => !parsed.decisioni.some((x) => x.id === d.id))
+                        : []),
+                    ],
+                  } : {}),
                 }));
                 onToast("Backup importato");
               } catch {
