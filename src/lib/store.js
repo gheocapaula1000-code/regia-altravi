@@ -44,12 +44,28 @@ export function enrichState(raw) {
     impostazioni: { ...(raw.impostazioni || {}) },
     crediti: { ...(raw.crediti || {}) },
     ...(raw.aggiornamentoAltravi ? { aggiornamentoAltravi: raw.aggiornamentoAltravi } : {}),
+    ...(raw.aggiornamentoRinnovi ? { aggiornamentoRinnovi: raw.aggiornamentoRinnovi } : {}),
     riepilogoRinnovi: summarizeRinnovi(rinnovi),
   };
 }
 
 // Aggiunge le novità pubblicate senza cancellare le modifiche salvate sul dispositivo.
 export function mergePublishedUpdate(saved, published) {
+  const base = mergeAltraviUpdate(saved, published);
+  const update = published?.aggiornamentoRinnovi;
+  if (!update || !base || base.aggiornamentoRinnovi === update) return base;
+  if (base.aggiornamentoRinnovi?.id === update.id) return base;
+  return {
+    ...base,
+    versione: published.versione || base.versione,
+    rinnovi: base.rinnovi.map((item) =>
+      update.modifiche?.[item.id] ? { ...item, ...update.modifiche[item.id] } : item
+    ),
+    aggiornamentoRinnovi: update,
+  };
+}
+
+function mergeAltraviUpdate(saved, published) {
   const info = published?.aggiornamentoAltravi;
   if (!info || !saved || saved.aggiornamentoAltravi?.id === info.id) return saved;
   const addMissing = (list, additions) => {
@@ -82,6 +98,7 @@ export function downloadBackupJson(data) {
     impostazioni: data.impostazioni,
     crediti: data.crediti,
     ...(data.aggiornamentoAltravi ? { aggiornamentoAltravi: data.aggiornamentoAltravi } : {}),
+    ...(data.aggiornamentoRinnovi ? { aggiornamentoRinnovi: data.aggiornamentoRinnovi } : {}),
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);

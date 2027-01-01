@@ -26,10 +26,15 @@ export default function App() {
         const restored = await tryRestoreSession(b);
         if (restored) {
           const current = await loadLocalState(restored.aesKey, restored.seedData);
+          const merged = mergePublishedUpdate(current, restored.seedData);
+          const state = enrichState(merged);
+          if (current !== restored.seedData && merged !== current) {
+            await saveLocalState(restored.aesKey, state);
+          }
           setSession({
             aesKey: restored.aesKey,
             seedData: restored.seedData,
-            state: enrichState(mergePublishedUpdate(current, restored.seedData)),
+            state,
           });
         }
       })
@@ -41,7 +46,12 @@ export default function App() {
     if (!bundle) throw new Error("Pacchetto dati non pronto. Ricarica la pagina.");
     const { aesKey, seedData } = await verifyAndUnlock(bundle, email, passphrase, remember);
     const current = await loadLocalState(aesKey, seedData);
-    setSession({ aesKey, seedData, state: enrichState(mergePublishedUpdate(current, seedData)) });
+    const merged = mergePublishedUpdate(current, seedData);
+    const state = enrichState(merged);
+    if (current !== seedData && merged !== current) {
+      await saveLocalState(aesKey, state);
+    }
+    setSession({ aesKey, seedData, state });
   }
 
   async function handleMutate(updater) {

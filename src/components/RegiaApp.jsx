@@ -63,6 +63,12 @@ function prioritaClass(priorita) {
   return "pill pill-wait";
 }
 
+function primoRinnovoDaDecidere(items) {
+  const pending = items.filter((item) => !item.decisione || item.decisione === "valuta");
+  const dated = pending.filter((item) => item.scadenza).sort((a, b) => a.scadenza.localeCompare(b.scadenza));
+  return dated[0] || pending[0] || null;
+}
+
 function labelDecisione(value) {
   return DECISIONI.find((item) => item.id === value)?.label || value;
 }
@@ -344,7 +350,7 @@ function buildOggi(data) {
 }
 
 function OggiView({ data, oggi, onReload, onToast, onGo }) {
-  const primo = oggi.urgenti[0];
+  const primo = primoRinnovoDaDecidere(data.rinnovi);
   const primaDecisione = oggi.aperte[0];
   return (
     <div className="stack">
@@ -588,12 +594,12 @@ function RinnoviView({ data, onReload, onToast, form, setForm }) {
   });
   const dated = filtered.filter((item) => item.scadenza).sort((a, b) => a.scadenza.localeCompare(b.scadenza));
   const unknown = filtered.filter((item) => !item.scadenza);
-  const first = dated[0] || unknown[0];
+  const first = primoRinnovoDaDecidere(filtered);
 
   return (
     <div className="stack">
       <NextStep
-        title={first ? `Parti da ${first.nome}` : "Aggiungi il primo rinnovo"}
+        title={first ? `Parti da ${first.nome}` : filtered.length ? "Nessun rinnovo da decidere" : "Aggiungi il primo rinnovo"}
         text={
           first
             ? first.scadenza
@@ -603,7 +609,9 @@ function RinnoviView({ data, onReload, onToast, form, setForm }) {
                 </>
               )
               : "La data è ancora da verificare. Aprilo e completa scadenza e costo quando li hai."
-            : "Quando hai una scadenza nuova, aggiungila qui."
+            : filtered.length
+              ? "I rinnovi visualizzati sono già su Tieni o Disdici."
+              : "Quando hai una scadenza nuova, aggiungila qui."
         }
         action="+ Aggiungi rinnovo"
         onAction={() => setForm(emptyRinnovo())}
